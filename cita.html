@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>D'Caro Salón | Sistema de Citas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f8cdda, #fbc2eb);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #c2185b;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            background: #c2185b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background: #f8bbd0;
+        }
+        .delete {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💄 D'Caro Salon</h1>
+    <h2>Agendar Cita</h2>
+
+    <form id="formCita">
+        <label>Cliente</label>
+        <input type="text" id="cliente" required>
+
+        <label>Teléfono</label>
+        <input type="tel" id="telefono" required>
+
+        <label>Servicio</label>
+        <select id="servicio" required>
+            <option value="">Seleccione</option>
+            <option>Corte</option>
+            <option>Tinte</option>
+            <option>Peinado</option>
+            <option>Manicure</option>
+            <option>Pedicure</option>
+        </select>
+
+        <label>Fecha</label>
+        <input type="date" id="fecha" required>
+
+        <label>Hora</label>
+        <input type="time" id="hora" required>
+
+        <button type="submit">Guardar Cita</button>
+    </form>
+
+    <h2>📋 Citas Agendadas</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Teléfono</th>
+                <th>Servicio</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody id="tablaCitas"></tbody>
+    </table>
+</div>
+
+<script>
+let citas = JSON.parse(localStorage.getItem("citas")) || [];
+
+document.getElementById("formCita").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const cita = {
+        cliente: cliente.value,
+        telefono: telefono.value,
+        servicio: servicio.value,
+        fecha: fecha.value,
+        hora: hora.value
+    };
+
+    citas.push(cita);
+    localStorage.setItem("citas", JSON.stringify(citas));
+
+    this.reset();
+    mostrarCitas();
+});
+
+function mostrarCitas() {
+    const tabla = document.getElementById("tablaCitas");
+    tabla.innerHTML = "";
+
+    citas.forEach((cita, index) => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${cita.cliente}</td>
+                <td>${cita.telefono}</td>
+                <td>${cita.servicio}</td>
+                <td>${cita.fecha}</td>
+                <td>${cita.hora}</td>
+                <td>
+                    <button class="delete" onclick="eliminarCita(${index})">Eliminar</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function eliminarCita(index) {
+    citas.splice(index, 1);
+    localStorage.setItem("citas", JSON.stringify(citas));
+    mostrarCitas();
+}
+
+mostrarCitas();
+</script>
+
+</body>
+</html>
